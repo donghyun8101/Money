@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d4ed8">
+<title>새는 돈 → 투자 전환 계산기 | 배달·구독·커피값 모으면 얼마?</title>
+<meta name="description" content="배달, 구독, 커피, 담배처럼 매달 새는 돈을 줄여 투자로 돌리면 5년·10년·20년 뒤 얼마가 되는지 계산해요. 항목별로 얼마나 줄일지 직접 정할 수 있어요.">
+<link rel="canonical" href="https://donghyun8101.github.io/money/leak-invest/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="새는 돈 → 투자 전환 계산기">
+<meta property="og:description" content="배달·구독·커피값, 10년 모으면 얼마가 될까?">
+<meta property="og:url" content="https://donghyun8101.github.io/money/leak-invest/">
+<style>
+  :root{
+    --ink:#12211b; --ink2:#43574d; --mint:#eaf1ff; --line:#e0ebe4;
+    --green:#1d4ed8; --green2:#2563eb; --warn:#b4552f; --warnbg:#fdf1ea;
+    --card:#ffffff; --bg:#f5f8ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:15px; line-height:1.62; -webkit-text-size-adjust:100%;
+    padding:14px 12px 22px; word-break:keep-all;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  .eyebrow{margin:0 0 2px;font-size:12px;color:var(--green2);font-weight:700}
+  h1{margin:0 0 6px;font-size:21px;line-height:1.32;letter-spacing:-.02em}
+  .sub{margin:0 0 14px;font-size:13.5px;color:var(--ink2)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(24,58,42,.045)}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:560px){ .grid{grid-template-columns:1fr 1fr} .grid.three{grid-template-columns:1fr 1fr 1fr} }
+  label{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
+  label .u{font-weight:500;color:#7b8f84}
+  input[type=number]{
+    width:100%;margin-top:5px;padding:11px 12px;font-size:16px;font-family:inherit;color:var(--ink);
+    border:1px solid #d9e6de;border-radius:11px;background:#fbfdfc;appearance:none;
+  }
+  input[type=number]:focus{outline:2px solid var(--green2);outline-offset:1px;background:#fff}
+  details{margin-top:11px;border-top:1px dashed var(--line);padding-top:10px}
+  summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--green);list-style:none;display:flex;align-items:center;gap:6px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋"}
+  details[open] summary::before{content:"－"}
+  details .grid{margin-top:10px}
+  button#go{
+    display:block;width:100%;margin-top:13px;padding:14px 16px;font-size:16.5px;font-weight:800;
+    color:#fff;background:var(--green);border:0;border-radius:13px;cursor:pointer;font-family:inherit;box-shadow:0 3px 0 #1e3a8a;
+  }
+  button#go:active{transform:translateY(2px);box-shadow:0 1px 0 #1e3a8a}
+  .hint{margin:8px 2px 0;font-size:12px;color:#7b8f84}
+  #out[hidden]{display:none}
+  .kpi{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:560px){ .kpi{grid-template-columns:1fr 1fr} }
+  .box{border-radius:14px;padding:12px 13px;border:1px solid var(--line);background:#fbfdfc}
+  .box.mint{background:var(--mint);border-color:#cddcfb}
+  .box .t{font-size:12px;font-weight:800;color:var(--green);margin:0 0 3px}
+  .box .v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .box .d{font-size:12.5px;color:var(--ink2);margin:4px 0 0}
+  .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:4px}
+  .tag.ok{background:#d9efe1;color:#24614a}
+  .tag.no{background:#fde8de;color:#a3492a}
+  .tag.mid{background:#eef2f6;color:#42566b}
+  .advice{margin:12px 0 0;padding:13px 14px;border-radius:14px;background:var(--mint);border:1px solid #cddcfb}
+  .advice.warnbox{background:var(--warnbg);border-color:#f3d6c8}
+  .advice .h{font-size:12px;font-weight:800;color:var(--green);margin:0 0 5px}
+  .advice.warnbox .h{color:var(--warn)}
+  .advice p{margin:0;font-size:14px;line-height:1.68}
+  .advice p+p{margin-top:7px}
+  .advice b{background:linear-gradient(transparent 62%, #cddcfb 62%);padding:0 1px}
+  .advice.warnbox b{background:linear-gradient(transparent 62%, #f7ddcd 62%)}
+  h2.sec{font-size:14px;font-weight:800;margin:2px 0 8px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  td:first-child{text-align:left}
+  thead td{background:var(--mint);font-weight:800;color:#1e3a8a;font-size:12.5px}
+  tr.on td{background:#fff8e8;font-weight:800}
+  .foot{margin:10px 2px 0;font-size:11.5px;line-height:1.6;color:#7b8f84}
+  .back{display:inline-block;margin:0 0 10px;font-size:12.5px;font-weight:700;color:var(--green);text-decoration:none}
+  @media(max-width:430px){
+    body{padding:10px 9px 16px}
+    .card{padding:12px}
+    h1{font-size:19px}
+    table{font-size:11.5px}
+    th,td{padding:6px 4px}
+  }
+  .items{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:560px){ .items{grid-template-columns:1fr 1fr} }
+  .item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fbfcff}
+  .item .nm{flex:1;font-size:13.5px;font-weight:700;color:var(--ink)}
+  .item .nm small{display:block;font-weight:500;color:#7b879c;font-size:11.5px}
+  .item input{width:96px;margin:0;padding:8px 10px;text-align:right}
+  .item .cut{width:66px}
+  .colhead{display:flex;justify-content:flex-end;gap:10px;font-size:11.5px;color:#7b879c;font-weight:700;margin:0 10px 4px}
+  .colhead span:first-child{width:96px;text-align:right}
+  .colhead span:last-child{width:66px;text-align:right}
+  .bar{height:10px;border-radius:99px;background:#e3eafc;overflow:hidden;margin-top:8px;display:flex}
+  .bar i{display:block;height:100%}
+  .bar .p{background:#93b4f5}.bar .g{background:#1d4ed8}
+  .legend{font-size:12px;color:var(--ink2);margin-top:5px}
+  .legend b{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 8px;vertical-align:0}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/money/">← 재테크 계산기</a>
+  <p class="eyebrow">새해 돈 관리 결심 · 지출 → 투자</p>
+  <h1>새는 돈 → 투자 전환 계산기</h1>
+  <p class="sub">매달 습관처럼 나가는 돈을 넣고 얼마나 줄일지만 정하면, 그 돈을 모아 굴렸을 때 몇 년 뒤 얼마가 되는지 바로 보여 드려요.</p>
+
+  <form class="card" id="f" autocomplete="off" onsubmit="return false">
+    <div class="colhead"><span>한 달 지출(만원)</span><span>줄일 비율(%)</span></div>
+    <div class="items" id="items"></div>
+
+    <details open>
+      <summary>투자 가정</summary>
+      <div class="grid three">
+        <label for="rate">연 수익률 <span class="u">(%)</span>
+          <input id="rate" type="number" inputmode="decimal" min="0" max="30" step="0.5" value="5">
+        </label>
+        <label for="years">기간 <span class="u">(년)</span>
+          <input id="years" type="number" inputmode="numeric" min="1" max="40" step="1" value="10">
+        </label>
+        <label for="tax">수익에 붙는 세금 <span class="u">(%)</span>
+          <input id="tax" type="number" inputmode="decimal" min="0" max="50" step="0.1" value="15.4">
+        </label>
+      </div>
+      <p class="hint">일반 계좌의 이자·배당소득세는 15.4%예요. ISA나 연금저축처럼 절세 계좌를 쓰면 0으로 두고 비교해 보세요.</p>
+    </details>
+
+    <button type="button" id="go">모으면 얼마인지 계산하기</button>
+    <p class="hint">예시 숫자가 채워져 있어요. 내 값으로 바꾸면 바로 다시 계산돼요.</p>
+  </form>
+
+  <section id="out" hidden aria-live="polite">
+    <div class="card">
+      <div class="kpi">
+        <div class="box"><p class="t">매달 투자로 돌릴 돈</p><p class="v" id="k1">-</p><p class="d" id="k1d"></p></div>
+        <div class="box mint"><p class="t" id="k2t">10년 뒤 모이는 돈</p><p class="v" id="k2">-</p><p class="d" id="k2d"></p></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i class="p" id="barP"></i><i class="g" id="barG"></i></div>
+      <p class="legend"><b style="background:#93b4f5"></b>내가 넣은 돈<b style="background:#1d4ed8"></b>불어난 돈(세후)</p>
+      <div class="advice" id="advice">
+        <p class="h" id="advh">이 숫자에서 봐야 할 것</p>
+        <p id="adv1"></p>
+        <p id="adv2"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">기간별로 모이는 돈</h2>
+      <table>
+        <thead><tr><td>기간</td><td>넣은 돈</td><td>세후 수익</td><td>모이는 돈</td></tr></thead>
+        <tbody id="tbYears"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">어떤 항목이 가장 큰가요?</h2>
+      <table>
+        <thead><tr><td>항목</td><td>매달 줄이는 돈</td><td id="thYears">10년 뒤</td></tr></thead>
+        <tbody id="tbItems"></tbody>
+      </table>
+      <p class="foot">매달 같은 금액을 월초에 넣고 월복리로 굴렸다고 가정한 참고값이에요. 세금은 기간 끝에 수익에 한 번 매긴 것으로 단순화했어요. 실제 수익률은 해마다 달라지고 원금 손실이 날 수도 있으며, 수익을 보장하지 않아요.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MAN = 10000;
+  var ITEMS = [
+    {id:"delivery", nm:"배달 음식", sub:"한 달 배달앱 결제", v:20, cut:50},
+    {id:"cafe", nm:"카페·커피", sub:"하루 한 잔이면 약 13만원", v:12, cut:50},
+    {id:"sub", nm:"구독 서비스", sub:"OTT·음악·앱 정기결제", v:4, cut:50},
+    {id:"taxi", nm:"택시", sub:"대중교통으로 바꿀 수 있는 것", v:6, cut:50},
+    {id:"smoke", nm:"담배", sub:"하루 한 갑이면 약 14만원", v:0, cut:100},
+    {id:"etc", nm:"충동구매·기타", sub:"쇼핑앱, 편의점 등", v:10, cut:30}
+  ];
+  var $ = function(id){ return document.getElementById(id); };
+  function num(id){ var n = parseFloat(($(id).value || "").replace(/[^0-9.]/g, "")); return (isNaN(n) || n < 0) ? 0 : n; }
+  function won(n){
+    n = Math.round(n);
+    if (Math.abs(n) >= 100000000){ var e = Math.floor(n / 100000000), m = Math.round((n % 100000000) / MAN); return e.toLocaleString("ko-KR") + "억" + (m ? " " + m.toLocaleString("ko-KR") + "만" : "") + "원"; }
+    if (Math.abs(n) >= MAN){ var v = Math.round(n / MAN * 10) / 10; return v.toLocaleString("ko-KR") + "만원"; }
+    return n.toLocaleString("ko-KR") + "원";
+  }
+  function iey(w){ var c = w.charCodeAt(w.length - 1); return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? "이에요" : "예요"; }
+  // 월초 납입 월복리 미래가치, 세후
+  function fv(monthly, ratePct, years, taxPct){
+    var r = ratePct / 100 / 12, n = Math.round(years * 12);
+    var total = r > 0 ? monthly * (Math.pow(1 + r, n) - 1) / r * (1 + r) : monthly * n;
+    var principal = monthly * n, gain = total - principal;
+    var net = gain * (1 - taxPct / 100);
+    return {principal: principal, gain: net, total: principal + net};
+  }
+
+  var box = $("items");
+  ITEMS.forEach(function(it){
+    var d = document.createElement("div"); d.className = "item";
+    d.innerHTML = "<span class='nm'>" + it.nm + "<small>" + it.sub + "</small></span>" +
+      "<input id='v_" + it.id + "' type='number' inputmode='decimal' min='0' step='1' value='" + it.v + "' aria-label='" + it.nm + " 한 달 지출(만원)'>" +
+      "<input class='cut' id='c_" + it.id + "' type='number' inputmode='numeric' min='0' max='100' step='10' value='" + it.cut + "' aria-label='" + it.nm + " 줄일 비율(%)'>";
+    box.appendChild(d);
+  });
+
+  function render(){
+    var rate = Math.min(30, num("rate")), years = Math.max(1, Math.min(40, Math.round(num("years")))), tax = Math.min(50, num("tax"));
+    var spend = 0, monthly = 0, per = [];
+    ITEMS.forEach(function(it){
+      var v = num("v_" + it.id) * MAN, c = Math.min(100, num("c_" + it.id)) / 100;
+      spend += v; monthly += v * c; per.push({nm: it.nm, m: v * c});
+    });
+    var R = fv(monthly, rate, years, tax);
+
+    $("k1").textContent = won(monthly);
+    $("k1d").innerHTML = "지금 새는 돈 한 달 " + won(spend) + " 중에서요.<br>1년이면 " + won(monthly * 12) + "이에요.";
+    $("k2t").textContent = years + "년 뒤 모이는 돈";
+    $("k2").textContent = won(R.total);
+    $("k2d").innerHTML = "넣은 돈 " + won(R.principal) + " + 세후 수익 " + won(R.gain) + "<br>연 " + rate + "% 가정, 세금 " + tax + "% 반영";
+    var tot = R.total || 1;
+    $("barP").style.width = (R.principal / tot * 100) + "%";
+    $("barG").style.width = (R.gain / tot * 100) + "%";
+
+    var adv = $("advice"), a1, a2;
+    if (monthly <= 0){
+      adv.className = "advice warnbox"; $("advh").textContent = "줄일 돈을 먼저 정해 주세요";
+      a1 = "지출과 줄일 비율을 넣으면 그 돈이 얼마로 불어나는지 계산해 드려요.";
+      a2 = "처음부터 100% 끊기보다 30~50%만 줄이는 게 오래 가요.";
+    } else {
+      var top = per.slice().sort(function(a,b){ return b.m - a.m; })[0];
+      var R20 = fv(monthly, rate, 20, tax);
+      adv.className = "advice"; $("advh").textContent = "이 숫자에서 봐야 할 것";
+      a1 = "가장 큰 건 <b>" + top.nm + "</b>" + iey(top.nm) + ". 이것만 줄여도 매달 " + won(top.m) + ", " + years + "년이면 " + won(fv(top.m, rate, years, tax).total) + "이 모여요.";
+      a2 = "기간이 길수록 수익 비중이 커져요. 같은 돈을 20년 모으면 <b>" + won(R20.total) + "</b>이고, 그중 " + won(R20.gain) + "이 불어난 돈이에요. 줄인 돈은 월급날 자동이체로 바로 빼 두어야 다시 새지 않아요.";
+    }
+    $("adv1").innerHTML = a1; $("adv2").innerHTML = a2;
+
+    var ys = [1, 3, 5, 10, 20, 30], rows = [];
+    ys.forEach(function(y){
+      var x = fv(monthly, rate, y, tax);
+      rows.push("<tr" + (y === years ? " class='on'" : "") + "><td>" + y + "년</td><td>" + won(x.principal) + "</td><td>" + won(x.gain) + "</td><td>" + won(x.total) + "</td></tr>");
+    });
+    if (ys.indexOf(years) < 0){
+      var x = fv(monthly, rate, years, tax);
+      rows.push("<tr class='on'><td>" + years + "년</td><td>" + won(x.principal) + "</td><td>" + won(x.gain) + "</td><td>" + won(x.total) + "</td></tr>");
+    }
+    $("tbYears").innerHTML = rows.join("");
+
+    $("thYears").textContent = years + "년 뒤";
+    $("tbItems").innerHTML = per.filter(function(p){ return p.m > 0; }).sort(function(a,b){ return b.m - a.m; }).map(function(p){
+      return "<tr><td>" + p.nm + "</td><td>" + won(p.m) + "</td><td>" + won(fv(p.m, rate, years, tax).total) + "</td></tr>";
+    }).join("") || "<tr><td colspan='3'>줄일 항목이 없어요.</td></tr>";
+
+    $("out").hidden = false;
+  }
+
+  $("go").addEventListener("click", render);
+  document.getElementById("f").addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>
